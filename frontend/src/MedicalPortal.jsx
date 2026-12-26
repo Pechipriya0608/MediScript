@@ -17,6 +17,41 @@ const modules = {
 export default function MedicalPortal({ role, onLogout }) {
   const [showForm, setShowForm] = useState(false);
   const [notice, setNotice] = useState("");
+  const [patientName, setPatientName] = useState("");
+const [patientEmail, setPatientEmail] = useState("");
+const [patientPassword, setPatientPassword] = useState("");
+const [saving, setSaving] = useState(false);
+
+async function registerPatient(e) {
+  e.preventDefault();
+  setSaving(true);
+  setNotice("");
+
+  try {
+    const res = await fetch("http://localhost:5000/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        full_name: patientName,
+        email: patientEmail,
+        password: patientPassword,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Registration failed.");
+
+    setPatientName("");
+    setPatientEmail("");
+    setPatientPassword("");
+    setShowForm(false);
+    setNotice("Patient registered successfully.");
+  } catch (err) {
+    setNotice(err.message);
+  } finally {
+    setSaving(false);
+  }
+}
 
   function openModule(title) {
     setNotice("");
@@ -87,16 +122,60 @@ export default function MedicalPortal({ role, onLogout }) {
         {notice && <p className="mp-notice" role="status">{notice}</p>}
 
         {showForm && (
-          <form className="mp-form" onSubmit={e => e.preventDefault()}>
-            <h2>Register Patient</h2>
-            <p>Patient details · Form preview (saving not connected)</p>
-            <div className="mp-fields">
-              <label>Full name<input required placeholder="Enter full name" /></label>
-              <label>Email address<input required type="email" placeholder="Enter email" /></label>
-            </div>
-            <button className="mp-action" type="button"
-              onClick={() => setShowForm(false)}>Close form</button>
-          </form>
+          <form className="mp-form" onSubmit={registerPatient}>
+  <h2>Register Patient</h2>
+  <p>Create a new patient account in MediScript.</p>
+
+  <div className="mp-fields">
+    <label>
+      Full Name
+      <input
+        type="text"
+        placeholder="Enter patient full name"
+        value={patientName}
+        onChange={(e) => setPatientName(e.target.value)}
+        required
+      />
+    </label>
+
+    <label>
+      Email Address
+      <input
+        type="email"
+        placeholder="Enter patient email"
+        value={patientEmail}
+        onChange={(e) => setPatientEmail(e.target.value)}
+        required
+      />
+    </label>
+
+    <label>
+      Password
+      <input
+        type="password"
+        placeholder="Minimum 8 characters"
+        value={patientPassword}
+        onChange={(e) => setPatientPassword(e.target.value)}
+        minLength={8}
+        required
+      />
+    </label>
+  </div>
+
+  <div className="mp-actions">
+    <button type="submit" disabled={saving}>
+      {saving ? "Registering..." : "Register Patient"}
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setShowForm(false)}
+      disabled={saving}
+    >
+      Close Form
+    </button>
+  </div>
+</form>
         )}
       </section>
     </main>
