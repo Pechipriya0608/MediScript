@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const patientRoutes = require("./routes/patientRoutes");
 
 const connectDB = require("./config/db");
 
@@ -34,7 +35,7 @@ const startServer = async () => {
     await connectDB();
 
     const PORT = process.env.PORT || 5000;
-
+app.use("/api/patient", patientRoutes);
     app.listen(PORT, () => {
         console.log(`MediScript server running on port ${PORT}`);
     });

@@ -69,8 +69,11 @@ exports.login = async (req, res) => {
       { expiresIn: "1h" }
     );
 
-    return res.json({ message: "Login successful.", token });
-  } catch (error) {
+return res.json({
+  message: "Login successful.",
+  token,
+  role: user.role
+});  } catch (error) {
     return res.status(500).json({ message: "Unable to log in." });
   }
 };
